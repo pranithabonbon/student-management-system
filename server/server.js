@@ -8,11 +8,28 @@ const app = express();
 
 connectDB().then(() => seedDatabase());
 
-app.use(cors());
+const allowedOrigins = process.env.CLIENT_URL
+    ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim().replace(/\/+$/, ""))
+    : [];
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            return callback(new Error("Not allowed by CORS"));
+        },
+    })
+);
 app.use(express.json());
 
 app.get("/", (req, res) => {
     res.send("Student Management System API is running");
+});
+
+app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
 });
 
 app.use("/api/auth", require("./routes/authRoutes"));

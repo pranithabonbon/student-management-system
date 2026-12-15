@@ -1,7 +1,4 @@
-import axios from "axios";
 import api from "./api";
-
-const API = "http://localhost:5000/api/students";
 
 export const getStudents = () => api.get("/students");
 export const getStudent = (id) => api.get(`/students/${id}`);
